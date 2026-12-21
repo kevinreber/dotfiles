@@ -1,0 +1,166 @@
+onboarding = false
+# Herdr configuration — mirrors ~/.tmux.conf so tmux muscle memory keeps working.
+#
+# Validate:  herdr config check
+# Apply:     herdr server reload-config      (or prefix+r / prefix+R inside Herdr)
+# See all live bindings:  prefix+?
+#
+# Herdr vocabulary vs tmux:
+#   tmux window  -> Herdr tab
+#   tmux session -> Herdr workspace (Herdr sessions are the server-side persistence layer)
+#   tmux pane    -> Herdr pane
+
+[theme]
+# tmux: set -g @plugin 'catppuccin/tmux'
+name = "catppuccin"
+
+[terminal]
+# New panes/tabs inherit the source pane's directory, like tmux's default-path behavior.
+new_cwd = "follow"
+
+[keys]
+# tmux: set -g prefix C-a  (Caps Lock is remapped to Control)
+prefix = "ctrl+a"
+
+# --- Splits -------------------------------------------------------------
+# Herdr "vertical" = side by side (tmux split-window -h)
+# Herdr "horizontal" = stacked    (tmux split-window -v)
+# tmux: bind | split-window -h  /  bind-key -n F11 split-window -h
+split_vertical = ["prefix+|", "prefix+v", "f11"]
+# tmux: bind - split-window -v  /  bind-key -n F10 split-window -v
+split_horizontal = ["prefix+minus", "f10"]
+# tmux: unbind '"' and unbind % — Herdr never binds those, nothing to undo.
+
+# --- Pane focus ---------------------------------------------------------
+# tmux: bind -n S-Left / C-Left select-pane -L (and the other three directions)
+focus_pane_left  = ["prefix+h", "shift+left",  "ctrl+left"]
+focus_pane_down  = ["prefix+j", "shift+down",  "ctrl+down"]
+focus_pane_up    = ["prefix+k", "shift+up",    "ctrl+up"]
+focus_pane_right = ["prefix+l", "shift+right", "ctrl+right"]
+cycle_pane_next = "prefix+tab"
+cycle_pane_previous = "prefix+shift+tab"
+
+# --- Pane resize --------------------------------------------------------
+# tmux: bind -r C-Left resize-pane -L 5 (repeatable, prefix + Ctrl+Arrow)
+resize_pane_left  = "prefix+ctrl+left"
+resize_pane_down  = "prefix+ctrl+down"
+resize_pane_up    = "prefix+ctrl+up"
+resize_pane_right = "prefix+ctrl+right"
+# Herdr's sticky resize mode. Moved off prefix+r so prefix+r can reload config like tmux.
+resize_mode = "prefix+ctrl+r"
+
+# --- Pane lifecycle -----------------------------------------------------
+# tmux: bind-key x kill-pane
+close_pane = "prefix+x"
+zoom = "prefix+z"
+rename_pane = "prefix+shift+p"
+# tmux: setw -g mode-keys vi — Herdr copy mode is already vi-style (hjkl, v, y, /, n)
+copy_mode = "prefix+["
+edit_scrollback = "prefix+e"
+swap_pane_left  = "prefix+shift+h"
+swap_pane_down  = "prefix+shift+j"
+swap_pane_up    = "prefix+shift+k"
+swap_pane_right = "prefix+shift+l"
+
+# --- Tabs (tmux windows) ------------------------------------------------
+# tmux: bind-key C-c new-window  /  F2 new-window
+new_tab = ["prefix+c", "prefix+ctrl+c", "f2"]
+# tmux: bind-key C-n next-window  /  M-Right next-window  /  F4 next-window
+next_tab = ["prefix+n", "prefix+ctrl+n", "alt+right", "f4"]
+# tmux: bind-key C-p previous-window  /  M-Left previous-window  /  F3 previous-window
+previous_tab = ["prefix+p", "prefix+ctrl+p", "alt+left", "f3"]
+# tmux: bind -n M-Up swap-window -t -1 ; previous-window (and M-Down for +1)
+move_tab_previous = "alt+up"
+move_tab_next = "alt+down"
+# tmux: F1 command-prompt "rename-window %%" (prefix+, is tmux's own rename-window)
+rename_tab = ["prefix+shift+t", "prefix+comma", "f1"]
+# tmux: bind-key X kill-window  /  F9 command-prompt "kill-window" (prefix+& is tmux's default)
+close_tab = ["prefix+shift+x", "prefix+ampersand", "f9"]
+# tmux: prefix+1..9 select-window
+switch_tab = "prefix+1..9"
+
+# --- Workspaces (tmux sessions) -----------------------------------------
+# tmux: F7 choose-tree
+goto = ["prefix+g", "f7"]
+workspace_picker = "prefix+w"
+new_workspace = "prefix+shift+n"
+rename_workspace = "prefix+shift+w"
+close_workspace = "prefix+shift+d"
+switch_workspace = "prefix+shift+1..9"
+
+# --- Session ------------------------------------------------------------
+# tmux: bind-key C-d detach  /  F6 detach  (prefix+d is tmux's default detach)
+detach = ["prefix+q", "prefix+d", "prefix+ctrl+d", "f6"]
+# tmux: bind r / bind R source-file ~/.tmux.conf
+reload_config = ["prefix+r", "prefix+shift+r"]
+help = "prefix+?"
+settings = "prefix+s"
+toggle_sidebar = "prefix+b"
+open_notification_target = "prefix+o"
+
+# tmux: bind C-a send-prefix — no binding needed. Herdr sends a literal prefix key
+# when you press the prefix twice, so ctrl+a ctrl+a still gives readline beginning-of-line.
+
+# plugin: herdr-agent-inbox
+[[keys.command]]
+key = "prefix+i"
+type = "pane"
+description = "open agent inbox popup"
+# command = "herdr plugin pane open --plugin herdr-agent-inbox inbox"
+command = "python3 /Users/kevinreber/.config/herdr/plugins/github/herdr-agent-inbox-de409f683262/inbox_tui.py"
+
+[[keys.command]]
+key = "prefix+shift+m"
+type = "shell"
+description = "mark agent unread (pin back to top tier)"
+command = "herdr plugin action invoke unread --plugin herdr-agent-inbox"
+
+[[keys.command]]
+key = "prefix+shift+s"
+type = "shell"
+description = "settle agent"
+command = "herdr plugin action invoke settle --plugin herdr-agent-inbox"
+
+
+[ui]
+# tmux: set -g mouse on
+mouse_capture = true
+# tmux: set -g set-clipboard on + copy-selection-and-cancel on drag end
+copy_on_select = true
+# tmux: set-option -g status-position top
+tab_bar_position = "top"
+# tmux: @catppuccin_status_modules_right "directory session"
+tab_bar_right = [
+  { type = "zoom" },
+  { type = "command", command = 'printf "%s" "$HERDR_ACTIVE_PANE_CWD" | sed "s|^$HOME|~|"', interval_seconds = 5, timeout_seconds = 2 },
+  { type = "hostname" },
+]
+tab_bar_right_separator = " · "
+# tmux: setw -g automatic-rename off — keep the name you typed
+prompt_new_tab_name = true
+
+# Sidebar agent rows. Default is [["state_icon","workspace","tab"],["agent"]], which
+# renders identically for two agents in the same workspace+tab. Adding the pane name
+# (prefix+shift+P) and Claude's live terminal title makes each row distinguishable.
+[ui.sidebar.agents]
+rows = [
+  ["state_icon", { token = "$flag", fg = "#38bdf8", bold = true }, "workspace", "tab"],
+  # ["state_icon", "workspace", "tab", "pane", "$title"],
+  ["terminal_title_stripped"],
+  # ["agent"],
+#  [{ token = "$flag", fg = "#f1fa8c", bold = true }, "agent", "workspace", { token = "$age", dim = true }],
+]
+
+# tmux: set-option -g visual-activity on / setw -g monitor-activity on
+[ui.toast]
+delivery = "herdr"
+
+[session]
+# tmux-resurrect / tmux-continuum equivalent: Herdr keeps panes alive server-side
+# and re-attaches agents to their native sessions after a server restart.
+resume_agents_on_restore = true
+
+[experimental]
+# Closest analog to @continuum-restore 'on': keep recent pane screen history
+# across a full server restart. Experimental; set false to turn it off.
+pane_history = true
