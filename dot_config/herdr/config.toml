@@ -122,6 +122,12 @@ description = "settle agent"
 command = "herdr plugin action invoke settle --plugin herdr-agent-inbox"
 
 
+# plugin: herdr-recap (prefix+a = "agents"; README default prefix+alt+r needs Option-as-Alt)
+[[keys.command]]
+key = "prefix+a"
+type = "plugin_action"
+command = "herdr-recap.open"
+
 [ui]
 # tmux: set -g mouse on
 mouse_capture = true
