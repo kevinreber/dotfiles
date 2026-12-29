@@ -1,0 +1,12 @@
+{
+  "entries": [
+    {
+      "path": "~/.claude/skills",
+      "exclude": [".trash", "synced", "sync-from-global", "find-skills", "vision"]
+    },
+    {
+      "path": "~/Projects/claude-code-configs/skills",
+      "exclude": ["sync-from-global", "find-skills"]
+    }
+  ]
+}
